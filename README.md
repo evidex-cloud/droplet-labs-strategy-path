@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="84" alt="Droplet Labs logo" />
+<img src="assets/logo-horizontal-dark-t.png" width="260" alt="Droplet Labs" />
 
 # Droplet Labs · 博弈之路 / Strategy Path
 
@@ -26,13 +26,15 @@
 - **Mastery**: reading the canon (von Neumann–Morgenstern and Nash, Schelling, Myerson and Milgrom, Kahneman and Thaler, Roth and the textbook map) · applied cases (the Cuban missile crisis, FCC spectrum auctions, 2008, Google's ad auction, matching reforms, cartels) · the strategist's toolkit (five-step modeling, solving by hand, the mechanism-design checklist, experiments, common mistakes, cheat sheet).
 - **The New Economy through strategic eyes**: reputation systems, dynamic and algorithmic pricing, attention auctions, gig incentives, behavioral pricing · crypto-economics (consensus as a game, token governance and quadratic funding, AMMs and MEV, DAOs and Sybil attacks, peg games and bank runs) · the AI era (LLM agents as players and algorithmic collusion, mechanism design for AI, compute and LLM ad auctions, human–AI behavior, AI as debiaser or hypernudge, founder strategy after information asymmetry collapses).
 - **Stage ∞**: open problems, your opportunities, and a capstone — analyze a situation and design a mechanism by hand.
-- A fixed lesson template — **Intuition → Mechanics → Demo → Analogy → Misconceptions → Quiz → Further reading** — to keep cognitive load low.
+- A fixed lesson template — **Intuition → Mechanics → Demo → Analogy → Misconceptions → Quiz → Further reading** — to keep cognitive load low, with an "intuition only" reading mode, an on-page table of contents and glossary hover cards.
+- **Real formulas**: equilibria, best responses, optimal bids and every worked derivation are typeset with KaTeX (vendored, works offline).
+- The UI shares the Droplet Labs design language with the sister paths (Satoshi, Options, Finance, Austrian, RWA).
 - Hand-drawn **inline SVG** diagrams and payoff matrices for the hard ideas; the demos **compute for real** (Nash-equilibrium solvers, mixed-strategy calculators, game-tree solvers, repeated-game tournaments, auction simulators, deferred-acceptance matching, prospect-theory value functions, VCG payments, AMM and MEV sandboxes, multi-agent collusion simulations).
 - **Bilingual** 中文 / English (toggle in the UI). Progress lives only in your browser (`localStorage`). Filter lessons by persona (Founder / Product & Developer / Investor / Scholar).
 - **Fair but committed**: the three lenses correct one another; every critique steelmans its target first, and each discipline's own weak spots are stated plainly.
 
 ### Run it
-There's no build and no dependencies — it's a static site. You only need a local server, because lesson content and demos load via dynamic `import`, which doesn't work over `file://`.
+There's no build and no dependencies — it's a static site. You only need a local server, because lessons are fetched as Markdown and demos load via dynamic `import`, neither of which works over `file://`.
 
 ```bash
 # Windows — just double-click, or:
@@ -47,18 +49,19 @@ Then open **http://localhost:8787/**.
 ### Project layout
 | Path | What it is |
 | --- | --- |
-| `index.html`, `app.js`, `styles.css` | The shell + renderer (vanilla JS) |
+| `index.html`, `app.js`, `styles.css` | The shell + Markdown renderer (vanilla JS) |
+| `math.js`, `vendor/katex/` | Formula typesetting (KaTeX, vendored), shared by the app and the checker |
 | `content/manifest.js` | The course map (tiers, stages, lessons, personas) |
 | `content/glossary.js` | Bilingual glossary that auto-links in every lesson |
-| `content/lessons/stageX-*.js` | Chinese lesson content — one file per lesson |
-| `content/lessons/en/` | English lesson content — same filenames |
+| `content/lessons/zh/<id>.md` | Chinese lessons — one Markdown file per lesson |
+| `content/lessons/en/<id>.md` | English lessons — same ids |
 | `demos/*.js` | One interactive demo per lesson (bilingual); `_chart.js` is the shared chart engine |
 | `AUTHORING.md` | How to write a lesson/demo in this format |
-| `tools/check.py` | Lesson validator (`python tools/check.py [lesson-id]`) |
+| `tools/check.mjs` | Validator: structure, links, quiz, and every formula type-checked with KaTeX (`node tools/check.mjs [lesson-id]`) |
 | `assets/` | Logo and static assets |
 
 ### Tech
-Plain HTML/CSS/JavaScript — no framework, no bundler, no npm. Content loads on demand via native ES modules. Works fully offline after the first load.
+Plain HTML/CSS/JavaScript — no framework, no bundler, no npm. Lessons are Markdown fetched on demand and rendered in the browser; formulas use a vendored KaTeX. Works fully offline after the first load (the web fonts are the only external request).
 
 ---
 
@@ -74,13 +77,15 @@ Plain HTML/CSS/JavaScript — no framework, no bundler, no npm. Content loads on
 - **精通层**：读原著（冯·诺依曼–摩根斯坦与纳什、谢林、迈尔森与米尔格罗姆、卡尼曼与塞勒、罗斯与教科书地图）· 案例（古巴导弹危机、FCC 频谱拍卖、2008、Google 广告拍卖、匹配改革、卡特尔）· 策略设计师的工具箱（五步建模法、徒手解博弈、机制设计检查单、实验、常见错误、速查表）。
 - **新经济时代 · 策略应用**：声誉系统、动态与算法定价、注意力拍卖、零工激励、行为定价 · 加密经济学（共识即博弈、代币治理与二次方资助、AMM 与 MEV、DAO 与女巫攻击、挂钩博弈与银行挤兑）· AI 时代（LLM 智能体即玩家与算法合谋、为 AI 设计机制、算力与 LLM 广告拍卖、人机行为、AI 去偏还是超助推、信息不对称塌缩后的创业策略）。
 - **阶段 ∞**：未解问题、你的机会，以及毕业设计——亲手分析一个局势、设计一个机制。
-- 固定课模板——**直觉 → 原理 → 演示 → 类比 → 常见误解 → 自测 → 延伸**——把认知负担降到最低。
+- 固定课模板——**直觉 → 原理 → 演示 → 类比 → 常见误解 → 自测 → 延伸**——把认知负担降到最低；支持“只看直觉版”、页内目录与术语悬浮卡。
+- **真正的公式**：均衡、最优反应、最优出价与每一步推导都用 KaTeX 排版（随仓库附带，离线可用）。
+- 界面与姊妹课程（聪之路、期权之路、新金融之路、奥派之路、RWA 之路）共用 Droplet Labs 设计语言。
 - 难点配**手绘内联 SVG** 图与收益矩阵；演示**真算**（纳什均衡求解器、混合策略计算器、博弈树求解、重复博弈锦标赛、拍卖模拟器、延迟接受匹配、前景理论价值函数、VCG 计费、AMM 与 MEV 沙盘、多智能体合谋模拟）。
 - **双语** 中文 / English（界面内切换）。进度只存在你自己的浏览器（`localStorage`）。可按学习目标（创业者 / 产品·开发者 / 投资者 / 学者·好奇者）过滤课程。
 - **公平但有立场**：三副眼镜互相校正；批评任何一方先陈述其最强版本，每门学科自己的软肋直言不讳。
 
 ### 怎么运行
-无需构建、零依赖——纯静态网页。只需一个本地服务器（课程内容与演示按需 `import`，在 `file://` 下不可用）。
+无需构建、零依赖——纯静态网页。只需一个本地服务器（课文以 Markdown 按需加载、演示按需 `import`，在 `file://` 下都不可用）。
 
 ```bash
 # Windows：直接双击，或：
@@ -93,7 +98,7 @@ python -m http.server 8787
 然后打开 **http://localhost:8787/**。
 
 ### 技术
-纯 HTML/CSS/JavaScript——无框架、无打包、无 npm。内容用原生 ES 模块按需加载；首次加载后可完全离线使用。
+纯 HTML/CSS/JavaScript——无框架、无打包、无 npm。课文是 Markdown，按需加载并在浏览器里渲染；公式用随仓库附带的 KaTeX。首次加载后可完全离线使用（只有网页字体来自外部）。
 
 ---
 

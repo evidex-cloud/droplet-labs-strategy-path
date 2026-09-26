@@ -1,8 +1,10 @@
-# 博弈之路 · 课程编写指南（Authoring Guide）
+# 博弈之路 · 课程编写指南（Authoring Guide · v2, 2026-09）
 
-写课的人（人或 AI 子代理）先读这份，再照着 `content/lessons/stage2-prisoners-dilemma.js`（中文黄金范例）与
-`content/lessons/en/stage2-prisoners-dilemma.js`（英文黄金范例）以及 `demos/pd-matrix-solver.js`（演示范例）填空。
-**内容与代码分离**：你只写「课文对象」和「演示 mount 函数」，绝不改 `app.js` / `styles.css` / `manifest.js` 的内核逻辑。
+写课的人（人或 AI 子代理）先读这份，再照着黄金范例填空：
+`content/lessons/zh/prisoners-dilemma.md`、`content/lessons/en/prisoners-dilemma.md`（课文），`demos/pd-matrix-solver.js`（演示），
+`content/lessons/zh/nash-equilibrium.md`（公式写法）。
+**内容与代码分离**：你只写 Markdown 课文和演示 mount 函数，绝不改 `app.js` / `styles.css` / `math.js` / `content/manifest.js` 的内核逻辑。
+UI 与姊妹课程（Satoshi、Options、Finance、Austrian、RWA Path）共用 Droplet Labs 设计语言；本课的强调色是策略青（`--orange*` 变量——课文图注里写的“青色/teal”指它）。
 
 ## 0. 课程的灵魂（写每一节之前先读）
 
@@ -13,56 +15,107 @@
 3. **规则可以反过来设计**（机制设计、拍卖、匹配）→ 先定目标，再造规则，让自利的人在均衡里恰好把目标“玩”出来——创业者本质上是机制设计者。
 4. **真人会系统性地偏离理性人**（行为经济学）→ 偏离是可预测的，所以既是机制设计的约束，也是产品与策略的杠杆；但要诚实面对证据的边界。
 
-每一节都要让读者感到「这节课是这条主线上的一颗珠子」，并明确指出它和前后珠子怎么串（用「阶段 X.Y」交叉引用）。
+每一节都要让读者感到「这节课是这条主线上的一颗珠子」，并明确指出它和前后珠子怎么串（用 `[[lesson-id|阶段 X.Y]]` 交叉引用，见 §3）。
 
 **三副眼镜互相校正，不互相取代**：博弈论给结构，机制设计给杠杆，行为经济学给校正。批评任何一方时（“真有人玩纳什吗”、“助推是操纵”、“机制设计忽视知识问题”、“行为经济学复制危机”），要**先用对方最强的版本陈述对方**（steelman），再回应。不稻草人，不嘲讽。每门学科自己的软肋（博弈论的多重均衡与理性假设、机制设计对分布与信念的依赖、行为经济学的复制危机与“偏差清单”式的碎片化）要坦率写出来。
 
 **创业者视角贯穿始终**：每节课至少一个例子来自创业、产品、投资或经营的真实决策（定价、融资谈判、平台冷启动、股权设计、招聘甄别、竞品进入、AI 产品策略）。
 
-## 1. 一节课 = 一个默认导出的对象
+## 1. 一节课 = 两个 Markdown 文件
 
-文件放在 `content/lessons/stageX-<id>.js`（中文）与 `content/lessons/en/stageX-<id>.js`（英文，同名），结构如下（字段顺序照范例）：
+`content/lessons/zh/<id>.md` 与 `content/lessons/en/<id>.md`（同一个 id，UTF-8，LF 换行）：
 
-```js
-export default {
-  id: "prisoners-dilemma",      // 与 manifest 里的 id 完全一致
-  stage: 2, order: 1,
-  title: "囚徒困境：理性为什么会输给自己",   // 与 manifest 的 title / titleEn 一致
-  difficulty: "core",           // 所属层 id：intro / core / systems / mastery / newera / infinity（星级在 manifest 里）
-  prereqs: ["nash-equilibrium"], // 前置课 id（会渲染成可点链接）；可为 []
-  oneLiner: "一句话点睛，可含 **加粗** 与 `代码`。150–250 字，讲清这节课解决的那个问题。",
-  intuition: `直觉解释：零基础也能懂，中文 900–1400 字 / 英文 1000–1600 词，结尾用一段「**这一节，我们拆成 N 块：**」+ 一组 - 列表当“主干地图”（N = 4~6，与 mechanics 的 ### 小标题一一对应，用 ①②③ 编号）。`,
-  mechanics: `深入原理：用 ### ① ② ③… 小标题拆 4~6 个分支，中文 3000–4500 字 / 英文 2500–4000 词；至少一张内联 SVG 图（见 §2）；可用 $$ 公式块。`,
-  demo: "pd-matrix-solver",     // 对应 demos/pd-matrix-solver.js；每节都必须有演示
-  analogy: `一个贴近生活的类比（300–600 字），把整节课压成一个画面。`,
-  misconceptions: ["**“误解原文。”** —— 纠正……", "……"],  // 4~5 条，每条 60–150 字
-  quiz: [{ q: "题干", options: ["A","B","C","D"], answer: 1, explain: "**解析**……" }], // 4~5 题，正确答案索引要打乱（不要全是 1）
-  further: [{ label: "来源名（一句话说明）", url: "https://…" }],  // 3~5 条权威外链（原始论文、Nobel 官网、Stanford Encyclopedia、教科书开放章节、作者主页）
-};
+```markdown
+---
+id: prisoners-dilemma
+prereqs: nash-equilibrium, dominance
+demo: pd-matrix-solver
+---
+
+# 囚徒困境：理性为什么会输给自己
+
+## @hook
+一句话点睛（150–250 字），讲清这节课解决的那个问题；可含 **加粗**。
+
+## @intuition
+直觉解释：零基础也能懂。结尾用「**这一节，我们拆成 N 块：**」+ 一组 - 列表当主干地图（N = 4~6，与 mechanics 的 ### 小标题一一对应，用 ①②③ 编号）。
+
+## @mechanics
+### ① 第一个分支
+……（4~6 个 ### 小标题；至少一张内联 SVG 图；计算与方程用公式，见 §2）
+
+## @analogy
+一个贴近生活的类比（300–600 字），把整节课压成一个画面。
+
+## @misconceptions
+- **“误解原文。”** —— 纠正……
+（4~5 条）
+
+## @quiz
+1. 题干？
+   - [ ] 错误选项
+   - [x] 正确选项
+   - [ ] 错误选项
+   - [ ] 错误选项
+   > **解析**……（答题后显示）
+（4~5 题，每题 4 个选项、恰好一个 [x]；界面会打乱选项顺序，所以题干里别写“选项 A/B”）
+
+## @further
+- [来源名（一句话说明）](https://…)
+（3~5 条权威外链：原始论文、诺奖官方介绍、斯坦福哲学百科、作者主页、公开课）
 ```
 
-**英文版**是同一课的完整英文重写（不是逐句翻译）：同样的结构、同样的 id / demo / 数字例子 / 图示；`title` 用 manifest 的 `titleEn`；行文要像英语母语的经济学教师写的。SVG 图里的文字要换成英文。
+- `# 标题` 必须与 manifest 的 `title`（中文）/ `titleEn`（英文）**逐字一致**。`prereqs` 用逗号分隔；`demo` 是 `demos/<name>.js` 的文件名。
+- 可选区块（渲染器支持，旧课没有也没关系）：`## @bridge`（我们走到哪了）、`## @takeaways`（本节要点列表）、`## @next`（引出下一课的问题）。
+- **英文版**是同一课的完整英文重写（不是逐句翻译）：同样的结构、同样的 id / demo / 数字例子 / 图示 / 公式 / 测验（同样的题、同样的顺序）；SVG 图里的文字换成英文；英文文件里不出现中文字符（引用中文人名时例外）。
 
-## 2. 正文支持的极简 Markdown
+### 1.1 正文支持的 Markdown
 
-`**加粗**`（正文里会自动荧光高亮）· `` `代码` `` · `[文字](https链接)` · `- 列表` · `> 引用` · `### 小标题` · 空行分段 ·
-`$$ 公式`（以 `$$` 开头的块＝公式框，块内每行用换行；公式里别用 `**`）。
+`**加粗**`（渲染为荧光高亮）· `*斜体*`（书名、强调）· `` `代码` `` · `[文字](https://…)` · `- 列表` / `1. 有序列表`（可缩进 2 格嵌套一层）·
+`> 引用` · `### 小标题` / `#### 小标题` · GFM 表格 `| a | b |` · 空行分段。行内只允许 `<sub> <sup> <kbd> <br> <mark> <small>` 标签。
 
-**内联图示**：以 `<figure>` 开头、独立成段（前后空行）的块会原样透传。格式：
-`<figure><svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">…</svg><figcaption>一句话图注</figcaption></figure>`
-颜色只用 CSS 变量：`var(--ink)` 标题、`var(--muted)` 次要字、`var(--orange)`/`var(--orange-ink)`/`var(--orange-soft)`/`var(--orange-line)` 品牌青（变量名沿用模板，实际是青色）、`var(--blue)`/`var(--blue-soft)` 冷色对照（对手、第二个玩家、主流学派）、`var(--green)`/`var(--green-soft)`、`var(--red)`/`var(--red-soft)`、`var(--surface-2)` 浅底、`var(--line)` 边线。**每节 mechanics 至少一张图**，画“机制”而不是装饰：收益矩阵（圈出最优反应）、博弈树、最优反应曲线、信号分离图、拍卖出价函数、延迟接受的轮次、前景理论价值函数、时间线、对比表。
+- **注意单个星号**：`*` 成对出现会变成斜体。写变量 r*、P* 时一律用公式 `\(r^{*}\)`，不要写裸的 `r*`。
+- **提示框（callout）**：以 `> [!TYPE] 可选标题` 开头的引用块：`KEY` 核心结论 · `EXAMPLE` 算一算 · `THINK` 想一想（问题与答案之间放一行 `> ---`，答案点开才显示）·
+  `RECALL` 回顾 · `WARN` 注意 · `HISTORY` 历史 · `DEEP` 深挖一层 · `FACT` 最新现状（写明日期）· `FORMULA` 公式卡。
+- **内联演示**：独占一行的 `::demo[名字]` 会把 `demos/名字.js` 挂在那个位置（主演示仍写在 front matter 的 `demo:` 里，显示在「动手玩一玩」）。
+- **内联图示**：以 `<figure>` 开头、独立成段的块原样透传（块内不能有空行）：
+  `<figure><svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">…</svg><figcaption>一句话图注</figcaption></figure>`
+  颜色只用 CSS 变量：`var(--ink)` 标题、`var(--muted)` 次要字、`var(--orange)`/`var(--orange-ink)`/`var(--orange-soft)`/`var(--orange-line)` 策略青强调、
+  `var(--blue)`/`var(--blue-soft)` 冷色对照、`var(--green)`/`var(--green-soft)`、`var(--red)`/`var(--red-soft)`、`var(--surface-2)` 浅底、`var(--line)` 边线；
+  深色底上的白字用 `fill="#fff"`。字体不用写（样式表统一成 Outfit）。`<marker id>` 等 SVG id 以本课 id 开头，避免同页冲突。图注里可以用 `\( … \)` 公式和 `**加粗**`。
+  **每节 mechanics 至少一张图或一个收益矩阵**，画“机制”而不是装饰：博弈树、最优反应曲线、拍卖的出价函数、匹配的提议过程、价值函数、对比表。
+  **收益矩阵**用 `<table class="pm">`（行/列玩家标签用 `<span class="p1">`/`<span class="p2">`，均衡格 `td.hl`，最优反应标记 `td.br`/`td.br2`），独立成段。
 
-**收益矩阵**：可用 `<table>` 开头的块（原样透传），例如
-`<table class="pm"><tr><th></th><th>合作</th><th>背叛</th></tr><tr><th>合作</th><td>3, 3</td><td>0, 5</td></tr><tr><th>背叛</th><td>5, 0</td><td class="hl">1, 1</td></tr></table>`
-（`.pm` 收益矩阵、`td.hl` 高亮均衡格、`td.br` 标记最优反应）。
+## 2. 公式：写成真正的数学式（KaTeX）
 
-## 3. 知识卡片与超链接（自动，无需手动写）
+所有公式、方程与分步计算都用 KaTeX 排版（`vendor/katex`，离线可用；`math.js` 被 app 与校验器共用，所见即所验）。**不要**把公式写成纯文本或 `代码`。
 
-- **术语小卡片**：`content/glossary.js` 里的词，在每节**首次出现**时自动加虚线下划线 + 悬浮释义。
-  → 你只要在正文**自然地用上这些术语**（纳什均衡、占优策略、最优反应、逆向归纳、可信威胁、混合策略、贝叶斯博弈、信号发送、甄别、道德风险、激励相容、显示原理、VCG 机制、赢者诅咒、保留价、稳定匹配、损失厌恶、参照点、现时偏差、助推、k 级推理、双边市场、MEV、女巫攻击……）即可，渲染器会处理。
-  → 若用到术语表里没有的重要新词，可在 `glossary.js` 追加一条（中英各 terms+def，def 内用弯引号 “ ”）。**不要改已有条目。**
-- **课程交叉引用**：在正文写「阶段 X.Y」（如 `阶段 6.2`；英文版写 `Stage 6.2`）会自动变成跳转链接。**多用它把知识串成网**，
-  X=阶段号、Y=该阶段第几节（见 manifest 顺序）。每节至少 3 处交叉引用：至少一处回指前面、一处前指后面（尤其要前指阶段 17–19 的新经济应用）。
+- **行内公式**：`\( … \)`，例：`\(MV = PT\)`、`\(Q_{d} = 100 - 2P\)`、`\(r^{*}\)`。
+- **独立公式块**：独占一段的 `$$ … $$`（可跨多行）。多行计算用 `aligned` 对齐：
+
+```markdown
+$$
+\begin{aligned}
+\text{现值} &= \dfrac{\text{未来值}}{1 + \text{利率}} \\
+100 &= \dfrac{105}{1.05}
+\end{aligned}
+$$
+```
+
+- **`$` 永远只是美元符号**：`$100` 写在正文里就是钱；公式里的美元写 `\$2.00`。行内公式只能用 `\( … \)`，不能用 `$x$`。
+- 文字放进 `\text{…}`（中文也一样：`\text{净现值}`）；单字母变量保持斜体（P、Q、r、g、M、V）；缩写用 `\text{MC}` 或宏 `\NPV`、`\PV`、`\GDP`（定义在 `math.js`）。
+- 符号：× → `\times`，÷ → `\div` 或 `\dfrac{}{}`，≈ → `\approx`，− → `-`，→ → `\;\rightarrow\;`，% → `\%`，½ → `\tfrac{1}{2}`，上下标 `^{2}` / `_{d}`（不要用 ² ₁ 之类的 Unicode 上下标）。
+- 版面：正文栏约 660px 宽。长式子拆成多行对齐，不要让一行超出；中英两版拆法保持一致。
+- 玩家下标写 `u_i`、`s_{-i}`，均衡写 `s^{*}`，最优反应写 `\text{BR}_1(q_2)`；多步推导用 `aligned` 分行对齐。收益矩阵不要写成公式，用 `table.pm`。
+- **用 Edit / Write 工具改公式，别用 shell heredoc / sed**——shell 会吞掉反斜杠。
+
+## 3. 知识卡片与超链接
+
+- **术语小卡片**：`content/glossary.js` 里的词，在每节**首次出现**时自动加虚线下划线 + 悬浮释义。你只要在正文**自然地用上这些术语**（纳什均衡、占优策略、子博弈精炼、激励相容、赢者诅咒、损失厌恶……）即可。
+  若用到术语表里没有的重要新词，可在 `glossary.js` 追加一条（`{ zh:{n:[…],d:"…"}, en:{n:[…],d:"…"} }`，def 内用弯引号 “ ”）。**不要改已有条目。**
+- **课程交叉引用**：写成 `[[lesson-id|阶段 X.Y]]`（英文版 `[[lesson-id|Stage X.Y]]`）——显示为你写的文字，悬浮显示课名，点击跳转；
+  写成 `[[lesson-id]]` 则显示“编号 + 课名”的小标签。id 必须存在于 manifest（校验器会查）。
+  **多用它把知识串成网**：每节至少 3 处，至少一处回指前面、一处前指后面（尤其要前指阶段 17–19 的新经济应用）。
 
 ## 4. 写作风格（务必遵守）
 
@@ -76,6 +129,7 @@ export default {
 
 ## 5. 演示 = `demos/<name>.js`，默认导出 `mount(root, lang)`
 
+- 需要在演示里显示公式时：`import { tex } from "../math.js";` 然后 ``tex(String.raw`\frac{a}{b}`, true)``（与课文同一套 KaTeX）。
 - 双语：`const en = lang === "en"; const T = (zh, e) => (en ? e : zh);` 然后所有可见文案都走 `T()`。
 - 只用 `styles.css` 里已有的类：`.demo`、`.demo-head`、`.demo-block`、`.demo-label`、`.demo-row`、`.demo-grid`、`.demo-grid-3`、`.demo-slider`、`.demo-seg`（`button.on`）、`.demo-btn`（`.active`）、`.demo-btns`、`.demo-out`、`.demo-log`（`.ok/.bad/.warn`）、`.demo-tip`、`.demo-meta`、`.demo-bar`、`.stat-row/.stat`（`.k/.v`，`.v.pos/.neg/.acc`）、`.bar2`（`.lab/.track/.fill/.val`）、`.cmp/.cmp-3/.cmp-cell`（`.hl/.cold`）、`.scn/.scn-q/.scn-meta`、`.pill`（`.ok/.bad`）、`.stages/.stage-bar`（`.lab/.track/.fill/.fill.ghost/.val`）、`.person`（`.yr`）、`.tl/.tl-item`（`.when`）、`.strip/.strip-cell`、`.chart`、`.done-banner`、以及收益矩阵专用 `.pm`（`td.hl` 均衡格、`td.br` 最优反应、`input.pm-in` 可编辑格）。需要新类就加到 styles.css 末尾，别改旧类。
 - **曲线图**：`import { lineChart, chartBlock } from "./_chart.js";`
@@ -89,19 +143,19 @@ export default {
 
 ## 6. 缓存（开发时）
 
-改了 `lessons/` 或 `demos/` 后，把 `app.js` 里的 `const V` +1；改 `app.js`/`styles.css` 后把 `index.html` 的 `?v=N` +1；
-改 `manifest.js`/`glossary.js` 后把 `app.js` 顶部对应 `?v=` 和 `index.html` 的 `app.js?v=` 一起 +1。
+改了 `content/lessons/` 或 `demos/` 后，把 `app.js` 里的 `const V` +1；改 `app.js` / `styles.css` 后把 `index.html` 里对应的 `?v=` +1；
+改 `manifest.js` / `glossary.js` 后把 `app.js` 顶部对应 import 的 `?v=` 与 `index.html` 的 `app.js?v=` 一起 +1。
 
 ## 7. 质量自检
 
-先跑 `python tools/check.py <lesson-id>`（不带参数 = 全部课程）：它检查模块能否导入、字数、章节结构、测验索引、交叉引用、SVG 图与演示接口；全部 OK 后再人工过一遍下面的清单。
+先跑 `node tools/check.mjs <lesson-id>`（不带 id = 全课程）：它检查 front matter、标题与 manifest 一致、区块齐全、测验格式与中英一致、
+`[[链接]]` 目标存在、`<figure>` 内无空行、演示能 import，并用与网页相同的 KaTeX **逐个排版检查每个公式**。必须 0 个 ✗。然后人工核对：
 
-- [ ] 七个区块齐全（直觉、原理、演示、类比、误解、自测、延伸），且与范例深度相当（中文正文合计 ≥ 6000 字符；英文正文合计 ≥ 9000 字符——范例中文约 7000、英文约 12000）。
+- [ ] 七个区块齐全（hook、直觉、原理、类比、误解、自测、延伸），与范例深度相当。
 - [ ] intuition 结尾的「拆成 N 块」列表与 mechanics 的 ### 小标题一一对应。
-- [ ] 至少 3 处「阶段 X.Y」交叉引用（英文版 `Stage X.Y`）；自然用上若干术语表词。
-- [ ] mechanics 至少一张内联 SVG 图（或 `.pm` 收益矩阵表 + 一张 SVG），颜色只用 CSS 变量；英文版的 SVG 文字是英文。
+- [ ] 至少 3 处 `[[…]]` 交叉引用；自然用上若干术语表词。
+- [ ] mechanics 至少一张内联 SVG 图或收益矩阵，颜色只用 CSS 变量；英文版的图中文字是英文。
+- [ ] 每个计算都是 KaTeX 公式，桌面宽度下不溢出正文栏。
 - [ ] 演示能跑、真算、双语、用既有 CSS 类，且有 `.demo-tip`；`export default function mount(root, lang)`。
-- [ ] 数字例子正确（矩阵里的均衡真的是均衡；混合策略概率真的让对方无差异）；人名/论文/年份正确；批评对手先 steelman。
-- [ ] 至少一个创业/产品/投资视角的例子。
-- [ ] quiz 的 `answer` 索引对得上正确选项且分布打乱，`explain` 给出理由。
-- [ ] 文件是合法的 ES 模块（模板字符串里不要出现未转义的反引号 `` ` `` 和 `${`；用 ' 或 “ ” 替代）。
+- [ ] 数字例子正确（均衡、出价、期望值都要亲手验算）；人名、论文/书名、年份正确；批评对手先 steelman。
+- [ ] 在浏览器里打开这一课（`launch.bat` 或 `python -m http.server 8787`），中英各看一遍。
